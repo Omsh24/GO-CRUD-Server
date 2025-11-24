@@ -12,6 +12,7 @@ import (
 
 	"github.com/Omsh24/students-api/internal/config"
 	"github.com/Omsh24/students-api/internal/http/handlers/student"
+	"github.com/Omsh24/students-api/internal/storage/sqlite"
 )
 
 func main() {
@@ -19,11 +20,18 @@ func main() {
 	cfg := config.MustLoad()
 
 	// database setup
+	storage, err := sqlite.New(cfg)
+	if err != nil {
+		log.Fatal("Failed to connect to the database:", err)
+	}
 
-	// setupn router
+	slog.Info("Storage Initialized", slog.String("env", cfg.Env), slog.String("version", "1.0.0"))
+
+
+	// setup router
 	router := http.NewServeMux()
 
-	router.HandleFunc("POST /api/students", student.New())
+	router.HandleFunc("POST /api/students", student.New(storage))
 
 	// setup server
 	server := http.Server{
@@ -52,10 +60,10 @@ func main() {
 	ctx, cancel :=context.WithTimeout(context.Background(), 5 * time.Second)
 	defer cancel()
 
-	err := server.Shutdown(ctx)
+	err2 := server.Shutdown(ctx)
 
-	if err != nil {
-		slog.Error("Failed to shutdown the server", slog.String("error", err.Error()))
+	if err2 != nil {
+		slog.Error("Failed to shutdown the server", slog.String("error", err2.Error()))
 	}
 
 	slog.Info("Server stopped successfully")
