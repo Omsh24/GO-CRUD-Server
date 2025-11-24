@@ -9,7 +9,7 @@ import (
 )
 
 type HTTPServer struct {
-	Addr string
+	Addr string `yaml:"address" env-required:"true"`
 }
 
 type Config struct {
@@ -25,7 +25,7 @@ func MustLoad() *Config {
 
 	if configPath == "" {
 		flags := flag.String("config", "", "Path to the configuration file")
-		flag .Parse()
+		flag.Parse()
 
 		configPath = *flags
 
